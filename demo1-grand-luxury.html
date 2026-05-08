@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Avari Hotel — Grand Luxury</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brown: #7B6248;
+    --gold: #C9956A;
+    --gold-light: #D4A87A;
+    --gold-pale: #EDD9C0;
+    --cream: #FAF7F2;
+    --white: #FFFFFF;
+    --dark: #2A1F14;
+    --text: #3D2C1E;
+    --border: #E8D8C4;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Playfair Display', 'Georgia', serif; color: var(--text); background: var(--cream); }
+
+  /* POPUP */
+  .popup-overlay {
+    position:fixed; inset:0; background:rgba(42,31,20,0.75); z-index:9999;
+    display:flex; align-items:center; justify-content:center; animation: fadeIn 0.4s;
+  }
+  .popup-box {
+    background:var(--white); width:520px; max-width:94vw; border-radius:4px;
+    overflow:hidden; box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  }
+  .popup-header {
+    background:var(--brown); padding:36px 40px 28px; text-align:center; position:relative;
+  }
+  .popup-header .logo-svg { width:70px; height:70px; }
+  .popup-header h2 { color:var(--gold-pale); font-size:22px; margin-top:12px; letter-spacing:3px; text-transform:uppercase; }
+  .popup-header p { color:var(--gold); font-size:13px; margin-top:6px; letter-spacing:1.5px; font-style:italic; }
+  .popup-close { position:absolute; top:14px; right:18px; background:none; border:none; color:var(--gold); font-size:22px; cursor:pointer; }
+  .popup-body { padding:32px 40px; }
+  .popup-body p { color:#7A6050; font-size:14px; line-height:1.7; margin-bottom:20px; text-align:center; }
+  .popup-form .form-group { margin-bottom:16px; }
+  .popup-form label { display:block; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--brown); margin-bottom:6px; }
+  .popup-form input, .popup-form select {
+    width:100%; padding:12px 14px; border:1px solid var(--border);
+    border-radius:2px; font-size:14px; font-family:inherit; color:var(--text);
+    background:var(--cream); outline:none; transition:border 0.2s;
+  }
+  .popup-form input:focus, .popup-form select:focus { border-color:var(--gold); }
+  .popup-form .form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .btn-gold {
+    width:100%; padding:14px; background:var(--brown); color:var(--gold-pale);
+    border:none; font-size:13px; letter-spacing:2.5px; text-transform:uppercase;
+    cursor:pointer; font-family:inherit; border-radius:2px; margin-top:8px;
+    transition:background 0.2s;
+  }
+  .btn-gold:hover { background:var(--gold); color:var(--dark); }
+  .popup-body .skip { text-align:center; margin-top:14px; font-size:12px; color:#AAA; }
+  .popup-body .skip a { color:var(--gold); cursor:pointer; text-decoration:none; }
+
+  /* NAV */
+  nav {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 60px; background:transparent; transition:background 0.3s, padding 0.3s;
+  }
+  nav.scrolled { background:rgba(255,255,255,0.97); padding:12px 60px; box-shadow:0 2px 20px rgba(0,0,0,0.1); }
+  .nav-logo { display:flex; align-items:center; gap:12px; text-decoration:none; }
+  .nav-logo .logo-svg { width:42px; height:42px; }
+  .nav-logo-text { color:var(--cream); line-height:1.2; }
+  nav.scrolled .nav-logo-text { color:var(--brown); }
+  .nav-logo-text span:first-child { display:block; font-size:16px; letter-spacing:4px; text-transform:uppercase; }
+  .nav-logo-text span:last-child { display:block; font-size:10px; letter-spacing:3px; text-transform:uppercase; opacity:0.7; }
+  .nav-links { display:flex; gap:32px; list-style:none; }
+  .nav-links a { color:rgba(255,255,255,0.9); text-decoration:none; font-size:12px; letter-spacing:2px; text-transform:uppercase; transition:color 0.2s; font-family:'Be Vietnam Pro', sans-serif; }
+  nav.scrolled .nav-links a { color:var(--brown); }
+  .nav-links a:hover { color:var(--gold); }
+  nav.scrolled .nav-links a:hover { color:var(--gold); }
+  .nav-book {
+    background:var(--gold); color:var(--dark); padding:10px 24px;
+    text-decoration:none; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    font-family:'Be Vietnam Pro', sans-serif; transition:background 0.2s;
+    border-radius:1px;
+  }
+  .nav-book:hover { background:var(--gold-light); }
+
+  /* HERO */
+  .hero {
+    height:100vh; position:relative; display:flex; align-items:center; justify-content:center;
+    background: linear-gradient(160deg, #3D2C1E 0%, #7B6248 40%, #9A7A5C 70%, #C9956A 100%);
+    overflow:hidden;
+  }
+  .hero::before {
+    content:''; position:absolute; inset:0;
+    background: radial-gradient(ellipse at 50% 60%, rgba(201,149,106,0.15) 0%, transparent 70%);
+  }
+  .hero-deco {
+    position:absolute; width:600px; height:600px; border:1px solid rgba(201,149,106,0.15);
+    border-radius:50%; top:50%; left:50%; transform:translate(-50%,-50%);
+  }
+  .hero-deco:nth-child(2) { width:800px; height:800px; border-color:rgba(201,149,106,0.08); }
+  .hero-content { text-align:center; position:relative; z-index:2; }
+  .hero-logo { width:120px; height:120px; margin:0 auto 28px; }
+  .hero-eyebrow { color:var(--gold); font-size:11px; letter-spacing:5px; text-transform:uppercase; font-family:'Be Vietnam Pro', sans-serif; margin-bottom:16px; }
+  .hero h1 { color:var(--cream); font-size:64px; font-weight:400; letter-spacing:8px; text-transform:uppercase; line-height:1.1; margin-bottom:8px; }
+  .hero-sub { color:var(--gold-pale); font-size:14px; letter-spacing:3px; font-style:italic; margin-bottom:40px; }
+  .hero-actions { display:flex; gap:16px; justify-content:center; }
+  .btn-outline { padding:14px 36px; border:1px solid var(--gold); color:var(--gold-pale); text-decoration:none; font-size:11px; letter-spacing:2.5px; text-transform:uppercase; font-family:'Be Vietnam Pro', sans-serif; transition:all 0.3s; }
+  .btn-outline:hover { background:var(--gold); color:var(--dark); }
+  .btn-fill { padding:14px 36px; background:var(--gold); color:var(--dark); text-decoration:none; font-size:11px; letter-spacing:2.5px; text-transform:uppercase; font-family:'Be Vietnam Pro', sans-serif; transition:all 0.3s; cursor:pointer; border:1px solid var(--gold); }
+  .btn-fill:hover { background:transparent; color:var(--gold); }
+  .hero-scroll { position:absolute; bottom:36px; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:8px; color:var(--gold); font-size:10px; letter-spacing:3px; text-transform:uppercase; font-family:'Be Vietnam Pro', sans-serif; }
+  .scroll-line { width:1px; height:40px; background:linear-gradient(to bottom, var(--gold), transparent); animation:scrollAnim 1.5s infinite; }
+  @keyframes scrollAnim { 0%{opacity:1;transform:scaleY(1)} 100%{opacity:0;transform:scaleY(0.3) translateY(20px)} }
+
+  /* SEARCH */
+  .search-section {
+    background:var(--white); padding:48px 60px; box-shadow:0 4px 30px rgba(0,0,0,0.08);
+    position:relative; z-index:5;
+  }
+  .search-title { text-align:center; margin-bottom:32px; }
+  .search-title h2 { font-size:11px; letter-spacing:4px; text-transform:uppercase; color:var(--gold); font-family:'Be Vietnam Pro', sans-serif; }
+  .search-title p { font-size:28px; color:var(--brown); margin-top:8px; }
+  .search-grid { display:grid; grid-template-columns:1fr 1fr 1fr 1fr auto; gap:16px; align-items:end; max-width:1100px; margin:0 auto; }
+  .search-field label { display:block; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--brown); margin-bottom:8px; font-family:'Be Vietnam Pro', sans-serif; }
+  .search-field input, .search-field select {
+    width:100%; padding:13px 16px; border:1px solid var(--border);
+    border-radius:2px; font-size:14px; font-family:inherit; color:var(--text);
+    background:var(--cream); outline:none; transition:border 0.2s;
+  }
+  .search-field input:focus, .search-field select:focus { border-color:var(--gold); }
+  .search-btn {
+    background:var(--brown); color:var(--gold-pale); border:none;
+    padding:13px 32px; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    cursor:pointer; font-family:'Be Vietnam Pro', sans-serif; white-space:nowrap;
+    transition:background 0.2s; border-radius:2px;
+  }
+  .search-btn:hover { background:var(--gold); color:var(--dark); }
+
+  /* ABOUT */
+  .section { padding:100px 60px; max-width:1300px; margin:0 auto; }
+  .section-label { font-size:10px; letter-spacing:4px; text-transform:uppercase; color:var(--gold); font-family:'Be Vietnam Pro', sans-serif; margin-bottom:12px; }
+  .section-title { font-size:40px; color:var(--brown); font-weight:400; line-height:1.2; }
+  .divider { width:60px; height:1px; background:var(--gold); margin:24px 0; }
+  .about-grid { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+  .about-img {
+    aspect-ratio:4/5; background: linear-gradient(135deg, #7B6248, #C9956A);
+    border-radius:2px; position:relative; display:flex; align-items:center; justify-content:center;
+  }
+  .about-img::before {
+    content:''; position:absolute; inset:16px; border:1px solid rgba(255,255,255,0.3); border-radius:2px;
+  }
+  .about-img-text { color:rgba(255,255,255,0.6); font-size:13px; letter-spacing:2px; text-transform:uppercase; font-family:'Be Vietnam Pro', sans-serif; }
+  .about-text p { font-size:16px; line-height:1.9; color:#6B5040; margin-bottom:20px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin-top:40px; }
+  .stat { text-align:center; padding:20px; border:1px solid var(--border); }
+  .stat-num { font-size:36px; color:var(--gold); font-weight:400; }
+  .stat-label { font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--brown); margin-top:4px; font-family:'Be Vietnam Pro', sans-serif; }
+
+  /* ROOMS */
+  .rooms-section { background:var(--white); padding:100px 60px; }
+  .rooms-header { text-align:center; max-width:600px; margin:0 auto 60px; }
+  .rooms-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; max-width:1300px; margin:0 auto; }
+  .room-card { position:relative; overflow:hidden; background:var(--dark); cursor:pointer; }
+  .room-img {
+    width:100%; aspect-ratio:3/4;
+    background: linear-gradient(135deg, #3D2C1E, #7B6248, #C9956A);
+    display:flex; align-items:center; justify-content:center;
+    color:rgba(255,255,255,0.3); font-size:12px; letter-spacing:2px; text-transform:uppercase;
+    font-family:'Be Vietnam Pro', sans-serif; transition:transform 0.5s;
+  }
+  .room-card:nth-child(2) .room-img { background:linear-gradient(135deg,#1A1410,#5C4433,#9A7A5C); }
+  .room-card:nth-child(3) .room-img { background:linear-gradient(135deg,#2A1F14,#7B6248,#D4A87A); }
+  .room-card:hover .room-img { transform:scale(1.05); }
+  .room-overlay {
+    position:absolute; bottom:0; left:0; right:0;
+    background:linear-gradient(to top, rgba(42,31,20,0.97) 0%, rgba(42,31,20,0.5) 60%, transparent 100%);
+    padding:32px 28px; transition:all 0.3s;
+  }
+  .room-type { font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--gold); font-family:'Be Vietnam Pro', sans-serif; margin-bottom:8px; }
+  .room-name { font-size:22px; color:var(--cream); margin-bottom:12px; }
+  .room-features { display:flex; gap:16px; margin-bottom:16px; }
+  .room-feat { font-size:11px; color:rgba(212,168,122,0.8); display:flex; align-items:center; gap:4px; font-family:'Be Vietnam Pro', sans-serif; }
+  .room-footer { display:flex; align-items:center; justify-content:space-between; }
+  .room-price { color:var(--gold-light); }
+  .room-price span:first-child { font-size:10px; letter-spacing:1px; text-transform:uppercase; display:block; font-family:'Be Vietnam Pro', sans-serif; }
+  .room-price strong { font-size:28px; font-weight:400; }
+  .room-price em { font-size:12px; font-style:normal; color:rgba(212,168,122,0.6); }
+  .room-btn {
+    background:transparent; border:1px solid var(--gold); color:var(--gold);
+    padding:10px 20px; font-size:10px; letter-spacing:2px; text-transform:uppercase;
+    cursor:pointer; font-family:'Be Vietnam Pro', sans-serif; transition:all 0.2s;
+  }
+  .room-btn:hover { background:var(--gold); color:var(--dark); }
+
+  /* AMENITIES */
+  .amenities { padding:100px 60px; max-width:1300px; margin:0 auto; }
+  .amenities-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-top:60px; }
+  .amenity-item {
+    padding:40px 28px; background:var(--white); text-align:center;
+    border-bottom:2px solid transparent; transition:border-color 0.2s;
+  }
+  .amenity-item:hover { border-color:var(--gold); }
+  .amenity-icon { font-size:28px; margin-bottom:16px; }
+  .amenity-name { font-size:14px; color:var(--brown); letter-spacing:1px; margin-bottom:8px; }
+  .amenity-desc { font-size:12px; color:#9A8070; line-height:1.7; font-family:'Be Vietnam Pro', sans-serif; }
+
+  /* BOOKING MODAL */
+  .modal-overlay {
+    display:none; position:fixed; inset:0; background:rgba(42,31,20,0.8);
+    z-index:500; align-items:center; justify-content:center;
+  }
+  .modal-overlay.active { display:flex; }
+  .modal {
+    background:var(--white); width:680px; max-width:95vw; max-height:90vh;
+    overflow-y:auto; border-radius:4px; box-shadow:0 30px 80px rgba(0,0,0,0.5);
+  }
+  .modal-header { background:var(--brown); padding:28px 36px; display:flex; align-items:center; justify-content:space-between; }
+  .modal-header h3 { color:var(--gold-pale); font-size:18px; letter-spacing:2px; text-transform:uppercase; }
+  .modal-close { background:none; border:none; color:var(--gold); font-size:24px; cursor:pointer; }
+  .modal-body { padding:36px; }
+  .modal-room-info { display:flex; gap:20px; padding:20px; background:var(--cream); border-radius:2px; margin-bottom:28px; align-items:center; }
+  .modal-room-img { width:100px; height:70px; background:linear-gradient(135deg,#7B6248,#C9956A); border-radius:2px; flex-shrink:0; }
+  .modal-room-name { font-size:18px; color:var(--brown); margin-bottom:4px; }
+  .modal-room-price { font-size:14px; color:var(--gold); font-family:'Be Vietnam Pro', sans-serif; }
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-group { margin-bottom:16px; }
+  .form-group.full { grid-column:1/-1; }
+  .form-group label { display:block; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; color:var(--brown); margin-bottom:6px; font-family:'Be Vietnam Pro', sans-serif; }
+  .form-group input, .form-group select, .form-group textarea {
+    width:100%; padding:12px 14px; border:1px solid var(--border);
+    border-radius:2px; font-size:14px; font-family:inherit; color:var(--text); background:var(--cream); outline:none;
+  }
+  .form-group textarea { height:80px; resize:vertical; }
+  .payment-section { margin:24px 0; }
+  .payment-title { font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--brown); margin-bottom:14px; font-family:'Be Vietnam Pro', sans-serif; }
+  .payment-options { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .payment-option { border:1px solid var(--border); border-radius:2px; padding:16px 20px; cursor:pointer; transition:border-color 0.2s; }
+  .payment-option input { display:none; }
+  .payment-option.selected { border-color:var(--gold); background:rgba(201,149,106,0.05); }
+  .payment-option-title { font-size:13px; color:var(--brown); margin-bottom:4px; }
+  .payment-option-desc { font-size:11px; color:#9A8070; font-family:'Be Vietnam Pro', sans-serif; }
+  .price-breakdown { background:var(--cream); border-radius:2px; padding:20px; margin-bottom:24px; }
+  .price-row { display:flex; justify-content:space-between; font-size:13px; color:var(--text); margin-bottom:8px; font-family:'Be Vietnam Pro', sans-serif; }
+  .price-row.total { border-top:1px solid var(--border); margin-top:12px; padding-top:12px; font-weight:bold; color:var(--brown); font-size:15px; }
+  .price-row.total span:last-child { color:var(--gold); }
+  .modal-footer { padding:0 36px 36px; }
+
+  /* FOOTER */
+  footer { background:var(--dark); padding:80px 60px 40px; }
+  .footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:60px; margin-bottom:60px; }
+  .footer-brand .logo-svg { width:50px; height:50px; }
+  .footer-brand p { color:rgba(212,168,122,0.6); font-size:13px; line-height:1.8; margin-top:16px; }
+  .footer-col h4 { color:var(--gold); font-size:10px; letter-spacing:3px; text-transform:uppercase; margin-bottom:20px; font-family:'Be Vietnam Pro', sans-serif; }
+  .footer-col ul { list-style:none; }
+  .footer-col ul li { margin-bottom:10px; }
+  .footer-col ul li a { color:rgba(212,168,122,0.6); text-decoration:none; font-size:13px; transition:color 0.2s; font-family:'Be Vietnam Pro', sans-serif; }
+  .footer-col ul li a:hover { color:var(--gold); }
+  .footer-bottom { border-top:1px solid rgba(201,149,106,0.2); padding-top:24px; display:flex; justify-content:space-between; align-items:center; }
+  .footer-bottom p { color:rgba(212,168,122,0.4); font-size:12px; font-family:'Be Vietnam Pro', sans-serif; }
+
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* ——— HAMBURGER ——— */
+  .nav-toggle { display:none; background:none; border:none; cursor:pointer; padding:6px; flex-direction:column; gap:5px; }
+  .nav-toggle span { display:block; width:24px; height:2px; background:var(--cream); border-radius:2px; transition:all 0.3s; }
+  nav.scrolled .nav-toggle span { background:var(--brown); }
+  .nav-toggle.open span:nth-child(1) { transform:rotate(45deg) translate(5px,5px); }
+  .nav-toggle.open span:nth-child(2) { opacity:0; }
+  .nav-toggle.open span:nth-child(3) { transform:rotate(-45deg) translate(5px,-5px); }
+
+  /* ——— RESPONSIVE ——— */
+  @media (max-width:1024px) {
+    nav { padding:18px 32px; }
+    nav.scrolled { padding:12px 32px; }
+    .section { padding:80px 32px; }
+    .rooms-section { padding:80px 32px; }
+    .amenities { padding:80px 32px; }
+    footer { padding:60px 32px 32px; }
+    .footer-grid { grid-template-columns:1fr 1fr; gap:40px; }
+    .hero h1 { font-size:50px; }
+    .search-grid { grid-template-columns:1fr 1fr; }
+    .search-grid > .search-field:nth-child(5) { grid-column:1/-1; }
+    .search-btn { width:100%; }
+    .rooms-grid { grid-template-columns:1fr; max-width:480px; margin-left:auto; margin-right:auto; }
+    .room-img { aspect-ratio:16/9; }
+    .amenities-grid { grid-template-columns:repeat(2,1fr); }
+    .about-grid { gap:48px; }
+  }
+
+  @media (max-width:768px) {
+    /* Nav */
+    nav { padding:16px 20px; }
+    nav.scrolled { padding:12px 20px; }
+    .nav-links { display:none; flex-direction:column; gap:0; position:absolute; top:100%; left:0; right:0; background:var(--white); padding:0; box-shadow:0 8px 24px rgba(0,0,0,0.12); }
+    .nav-links.open { display:flex; }
+    .nav-links li { border-bottom:1px solid var(--border); }
+    .nav-links a { display:block; padding:14px 24px; color:var(--brown) !important; font-size:13px; }
+    .nav-book { display:none; }
+    .nav-toggle { display:flex; }
+
+    /* Hero */
+    .hero { padding-top:80px; }
+    .hero-logo { width:80px; height:80px; }
+    .hero h1 { font-size:36px; letter-spacing:4px; }
+    .hero-sub { font-size:12px; }
+    .hero-actions { flex-direction:column; align-items:center; gap:12px; }
+    .btn-outline, .btn-fill { width:220px; text-align:center; }
+
+    /* Search */
+    .search-section { padding:32px 20px; }
+    .search-grid { grid-template-columns:1fr; gap:12px; }
+    .search-title p { font-size:22px; }
+
+    /* About */
+    .section { padding:60px 20px; }
+    .about-grid { grid-template-columns:1fr; gap:36px; }
+    .about-img { aspect-ratio:3/2; }
+    .section-title { font-size:30px; }
+    .stats { grid-template-columns:repeat(3,1fr); gap:12px; }
+    .stat-num { font-size:26px; }
+
+    /* Rooms */
+    .rooms-section { padding:60px 20px; }
+    .rooms-header { text-align:center; }
+    .rooms-grid { grid-template-columns:1fr; max-width:100%; }
+    .room-img { aspect-ratio:4/3; }
+
+    /* Amenities */
+    .amenities { padding:60px 20px; }
+    .amenities-grid { grid-template-columns:repeat(2,1fr); gap:1px; }
+    .amenity-item { padding:28px 16px; }
+
+    /* Booking modal */
+    .popup-box { margin:16px; }
+    .popup-header { padding:24px; }
+    .popup-body { padding:24px; }
+    .popup-form .form-row { grid-template-columns:1fr; }
+    .modal { margin:16px; border-radius:8px; }
+    .modal-body { padding:20px; }
+    .modal-footer { padding:0 20px 20px; }
+    .form-grid { grid-template-columns:1fr; }
+    .payment-options { grid-template-columns:1fr; }
+
+    /* Footer */
+    footer { padding:48px 20px 24px; }
+    .footer-grid { grid-template-columns:1fr; gap:32px; }
+    .footer-bottom { flex-direction:column; gap:8px; text-align:center; }
+  }
+
+  @media (max-width:480px) {
+    .hero h1 { font-size:28px; letter-spacing:2px; }
+    .amenities-grid { grid-template-columns:1fr; }
+    .stats { grid-template-columns:1fr; gap:8px; }
+    .stat { padding:14px; }
+  }
+
+  .toast {
+    position:fixed; bottom:30px; right:30px; background:var(--brown); color:var(--gold-pale);
+    padding:16px 24px; border-radius:2px; font-size:13px; z-index:9999;
+    transform:translateY(100px); opacity:0; transition:all 0.4s; font-family:'Be Vietnam Pro', sans-serif;
+    border-left:3px solid var(--gold);
+  }
+  .toast.show { transform:translateY(0); opacity:1; }
+</style>
+</head>
+<body>
+
+<!-- POPUP -->
+<div class="popup-overlay" id="popup">
+  <div class="popup-box">
+    <div class="popup-header">
+      <button class="popup-close" onclick="closePopup()">✕</button>
+      <svg class="logo-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="200" height="200" rx="4" fill="#7B6248"/>
+        <path d="M60 160 L80 80 L100 120 L120 80 L140 160" stroke="#C9956A" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M68 140 L132 140" stroke="#C9956A" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="100" cy="60" r="8" stroke="#C9956A" stroke-width="3" fill="none"/>
+        <path d="M100 155 L106 165 L100 175 L94 165 Z" fill="#C9956A" opacity="0.8"/>
+        <text x="100" y="195" text-anchor="middle" fill="#C9956A" font-size="14" letter-spacing="3" font-family="Georgia">AVARI</text>
+      </svg>
+      <h2>Avari Hotel</h2>
+      <p>Luxury &amp; Elegance Redefined</p>
+    </div>
+    <div class="popup-body">
+      <p>Đăng ký nhận <strong>ưu đãi độc quyền</strong> và thông tin về những trải nghiệm đặc biệt tại Avari Hotel.</p>
+      <form class="popup-form" onsubmit="handlePopupSubmit(event)">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Họ tên</label>
+            <input type="text" placeholder="Nguyễn Văn A" required>
+          </div>
+          <div class="form-group">
+            <label>Điện thoại</label>
+            <input type="tel" placeholder="0912 345 678" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="email@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Quan tâm đến</label>
+          <select>
+            <option>Đặt phòng nghỉ dưỡng</option>
+            <option>Tiệc cưới & Sự kiện</option>
+            <option>Spa & Wellness</option>
+            <option>Ẩm thực cao cấp</option>
+            <option>Gói ưu đãi đặc biệt</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-gold">Nhận Ưu Đãi Ngay</button>
+      </form>
+      <p class="skip">Không, cảm ơn — <a onclick="closePopup()">tiếp tục xem</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Đặt Phòng</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-room-info">
+        <div class="modal-room-img"></div>
+        <div>
+          <div class="modal-room-name" id="modalRoomName">Deluxe Suite</div>
+          <div class="modal-room-price" id="modalRoomPrice">2,800,000 VNĐ / đêm</div>
+        </div>
+      </div>
+      <form class="form-grid" onsubmit="handleBooking(event)">
+        <div class="form-group">
+          <label>Họ tên</label>
+          <input type="text" placeholder="Nguyễn Văn A" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" placeholder="email@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Điện thoại</label>
+          <input type="tel" placeholder="0912 345 678" required>
+        </div>
+        <div class="form-group">
+          <label>Số khách</label>
+          <select><option>1 khách</option><option>2 khách</option><option>3 khách</option><option>4 khách</option></select>
+        </div>
+        <div class="form-group">
+          <label>Ngày nhận phòng</label>
+          <input type="date" required>
+        </div>
+        <div class="form-group">
+          <label>Ngày trả phòng</label>
+          <input type="date" required>
+        </div>
+        <div class="form-group full">
+          <label>Yêu cầu đặc biệt</label>
+          <textarea placeholder="Phòng cao tầng, view biển, dị ứng thực phẩm..."></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-body" style="padding-top:0">
+      <div class="payment-section">
+        <div class="payment-title">Phương thức thanh toán</div>
+        <div class="payment-options">
+          <div class="payment-option selected" onclick="selectPayment(this, 'online')">
+            <input type="radio" name="payment" checked>
+            <div class="payment-option-title">💳 Thanh toán trực tuyến</div>
+            <div class="payment-option-desc">Xác nhận đặt phòng ngay lập tức. Hỗ trợ thẻ, chuyển khoản, ví điện tử.</div>
+          </div>
+          <div class="payment-option" onclick="selectPayment(this, 'counter')">
+            <input type="radio" name="payment">
+            <div class="payment-option-title">🏨 Thanh toán tại quầy</div>
+            <div class="payment-option-desc">Giữ chỗ trước, thanh toán khi nhận phòng. Có thể huỷ trước 24h.</div>
+          </div>
+        </div>
+      </div>
+      <div class="price-breakdown">
+        <div class="price-row"><span>Giá phòng (2 đêm)</span><span id="basePrice">5,600,000 VNĐ</span></div>
+        <div class="price-row"><span>Thuế & phí dịch vụ (10%)</span><span>560,000 VNĐ</span></div>
+        <div class="price-row"><span>Bữa sáng (2 người)</span><span>400,000 VNĐ</span></div>
+        <div class="price-row total"><span>Tổng cộng</span><span>6,560,000 VNĐ</span></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-gold" onclick="handleBooking(event)">Xác Nhận Đặt Phòng</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">
+    <svg class="logo-svg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M55 165 L75 75 L100 125 L125 75 L145 165" stroke="#C9956A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M63 145 L137 145" stroke="#C9956A" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="100" cy="55" r="10" stroke="#C9956A" stroke-width="3.5" fill="none"/>
+      <path d="M100 152 L107 163 L100 174 L93 163 Z" fill="#C9956A" opacity="0.9"/>
+    </svg>
+    <div class="nav-logo-text">
+      <span>Avari</span>
+      <span>Hotel</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#about">Về Chúng Tôi</a></li>
+    <li><a href="#rooms">Phòng</a></li>
+    <li><a href="#amenities">Tiện Ích</a></li>
+    <li><a href="#contact">Liên Hệ</a></li>
+  </ul>
+  <a href="#rooms" class="nav-book">Đặt Phòng</a>
+  <button class="nav-toggle" id="navToggle" onclick="toggleNav()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-deco"></div>
+  <div class="hero-deco"></div>
+  <div class="hero-content">
+    <svg class="hero-logo" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 175 L65 65 L100 130 L135 65 L160 175" stroke="#C9956A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <path d="M50 152 L150 152" stroke="#C9956A" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="100" cy="45" r="12" stroke="#C9956A" stroke-width="3.5" fill="none"/>
+      <line x1="100" y1="33" x2="100" y2="22" stroke="#C9956A" stroke-width="2.5"/>
+      <path d="M100 162 L110 177 L100 192 L90 177 Z" fill="#C9956A"/>
+    </svg>
+    <p class="hero-eyebrow">Welcome to</p>
+    <h1>Avari<br>Hotel</h1>
+    <p class="hero-sub">Luxury &amp; Elegance · Since 2010</p>
+    <div class="hero-actions">
+      <a href="#rooms" class="btn-outline">Khám Phá Phòng</a>
+      <button class="btn-fill" onclick="openModal()">Đặt Phòng Ngay</button>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Cuộn xuống</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<section class="search-section">
+  <div class="search-title">
+    <h2>Tìm Kiếm Phòng</h2>
+    <p>Chọn khoảng thời gian và loại phòng phù hợp</p>
+  </div>
+  <div class="search-grid">
+    <div class="search-field">
+      <label>Nhận phòng</label>
+      <input type="date" id="checkIn">
+    </div>
+    <div class="search-field">
+      <label>Trả phòng</label>
+      <input type="date" id="checkOut">
+    </div>
+    <div class="search-field">
+      <label>Số khách</label>
+      <select>
+        <option>1 người lớn</option>
+        <option selected>2 người lớn</option>
+        <option>2 người lớn + 1 trẻ em</option>
+        <option>3 người lớn</option>
+        <option>4 người lớn</option>
+      </select>
+    </div>
+    <div class="search-field">
+      <label>Loại phòng</label>
+      <select>
+        <option>Tất cả loại phòng</option>
+        <option>Deluxe Room</option>
+        <option>Superior Suite</option>
+        <option>Penthouse</option>
+      </select>
+    </div>
+    <button class="search-btn" onclick="searchRooms()">Tìm Phòng</button>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="section" id="about">
+  <div class="about-grid">
+    <div class="about-img">
+      <span class="about-img-text">Avari Hotel</span>
+    </div>
+    <div class="about-text">
+      <p class="section-label">Câu chuyện của chúng tôi</p>
+      <h2 class="section-title">Nơi Xa Xỉ Gặp Gỡ Sự Ấm Áp</h2>
+      <div class="divider"></div>
+      <p>Avari Hotel được thành lập với tầm nhìn trở thành điểm đến nghỉ dưỡng đẳng cấp nhất, nơi mỗi khoảnh khắc đều trở thành một ký ức không thể quên.</p>
+      <p>Với kiến trúc cổ điển tinh tế, không gian nội thất được thiết kế tỉ mỉ từng chi tiết, và dịch vụ cá nhân hoá đến từng vị khách, chúng tôi cam kết mang lại trải nghiệm xa xỉ vượt trội.</p>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-num">15+</div>
+          <div class="stat-label">Năm hoạt động</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">68</div>
+          <div class="stat-label">Phòng & Suite</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">4.9★</div>
+          <div class="stat-label">Đánh giá</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROOMS -->
+<section class="rooms-section" id="rooms">
+  <div class="rooms-header">
+    <p class="section-label">Không Gian Nghỉ Dưỡng</p>
+    <h2 class="section-title">Phòng &amp; Suite</h2>
+    <div class="divider" style="margin:20px auto"></div>
+  </div>
+  <div class="rooms-grid">
+    <div class="room-card" onclick="openModal('Deluxe Room', '2,800,000 VNĐ / đêm')">
+      <div class="room-img">Deluxe Room</div>
+      <div class="room-overlay">
+        <div class="room-type">Standard</div>
+        <div class="room-name">Deluxe Room</div>
+        <div class="room-features">
+          <span class="room-feat">🛏 King Size</span>
+          <span class="room-feat">📐 45m²</span>
+          <span class="room-feat">🌅 City View</span>
+        </div>
+        <div class="room-footer">
+          <div class="room-price">
+            <span>Từ</span>
+            <strong>2,800K</strong>
+            <em>/đêm</em>
+          </div>
+          <button class="room-btn">Đặt Ngay</button>
+        </div>
+      </div>
+    </div>
+    <div class="room-card" onclick="openModal('Superior Suite', '4,500,000 VNĐ / đêm')">
+      <div class="room-img">Superior Suite</div>
+      <div class="room-overlay">
+        <div class="room-type">Suite</div>
+        <div class="room-name">Superior Suite</div>
+        <div class="room-features">
+          <span class="room-feat">🛏 King Size</span>
+          <span class="room-feat">📐 72m²</span>
+          <span class="room-feat">🌊 Pool View</span>
+        </div>
+        <div class="room-footer">
+          <div class="room-price">
+            <span>Từ</span>
+            <strong>4,500K</strong>
+            <em>/đêm</em>
+          </div>
+          <button class="room-btn">Đặt Ngay</button>
+        </div>
+      </div>
+    </div>
+    <div class="room-card" onclick="openModal('Penthouse', '12,000,000 VNĐ / đêm')">
+      <div class="room-img">Penthouse</div>
+      <div class="room-overlay">
+        <div class="room-type">Premium</div>
+        <div class="room-name">Penthouse</div>
+        <div class="room-features">
+          <span class="room-feat">🛏 2 Phòng ngủ</span>
+          <span class="room-feat">📐 180m²</span>
+          <span class="room-feat">🌆 Panorama</span>
+        </div>
+        <div class="room-footer">
+          <div class="room-price">
+            <span>Từ</span>
+            <strong>12,000K</strong>
+            <em>/đêm</em>
+          </div>
+          <button class="room-btn">Đặt Ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AMENITIES -->
+<section class="amenities" id="amenities">
+  <div style="text-align:center; max-width:600px; margin:0 auto">
+    <p class="section-label">Tiện Ích Cao Cấp</p>
+    <h2 class="section-title">Mọi Điều Bạn Cần</h2>
+  </div>
+  <div class="amenities-grid">
+    <div class="amenity-item"><div class="amenity-icon">🏊</div><div class="amenity-name">Hồ Bơi Vô Cực</div><div class="amenity-desc">Hồ bơi 25m tầng thượng với tầm nhìn toàn cảnh thành phố</div></div>
+    <div class="amenity-item"><div class="amenity-icon">💆</div><div class="amenity-name">Avari Spa</div><div class="amenity-desc">Trung tâm spa & wellness cao cấp với liệu pháp độc quyền</div></div>
+    <div class="amenity-item"><div class="amenity-icon">🍽️</div><div class="amenity-name">Fine Dining</div><div class="amenity-desc">Nhà hàng 5 sao phục vụ ẩm thực Á-Âu tinh tế</div></div>
+    <div class="amenity-item"><div class="amenity-icon">🏋️</div><div class="amenity-name">Fitness Center</div><div class="amenity-desc">Phòng gym hiện đại 24/7 với trang thiết bị cao cấp</div></div>
+    <div class="amenity-item"><div class="amenity-icon">🎰</div><div class="amenity-name">Bar & Lounge</div><div class="amenity-desc">Sky bar với cocktail độc quyền và view đêm tuyệt đẹp</div></div>
+    <div class="amenity-item"><div class="amenity-icon">🚗</div><div class="amenity-name">Đưa Đón Sân Bay</div><div class="amenity-desc">Dịch vụ xe sang trọng đưa đón sân bay 24/7</div></div>
+    <div class="amenity-item"><div class="amenity-icon">👶</div><div class="amenity-name">Khu Vui Chơi</div><div class="amenity-desc">Không gian vui chơi an toàn và nhân viên trông trẻ</div></div>
+    <div class="amenity-item"><div class="amenity-icon">🎪</div><div class="amenity-name">Phòng Tiệc</div><div class="amenity-desc">Tổ chức sự kiện, hội nghị và tiệc cưới sang trọng</div></div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer id="contact">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <svg class="logo-svg" viewBox="0 0 200 200" fill="none">
+        <path d="M40 175 L65 65 L100 130 L135 65 L160 175" stroke="#C9956A" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path d="M50 152 L150 152" stroke="#C9956A" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="100" cy="45" r="12" stroke="#C9956A" stroke-width="3.5" fill="none"/>
+        <path d="M100 162 L110 177 L100 192 L90 177 Z" fill="#C9956A"/>
+      </svg>
+      <p>Avari Hotel — nơi mỗi khoảnh khắc trở thành ký ức. Chúng tôi cam kết mang lại trải nghiệm xa xỉ và dịch vụ hoàn hảo nhất.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Khám Phá</h4>
+      <ul>
+        <li><a href="#">Về Chúng Tôi</a></li>
+        <li><a href="#">Phòng & Suite</a></li>
+        <li><a href="#">Tiện Ích</a></li>
+        <li><a href="#">Sự Kiện</a></li>
+        <li><a href="#">Ưu Đãi</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Dịch Vụ</h4>
+      <ul>
+        <li><a href="#">Spa & Wellness</a></li>
+        <li><a href="#">Nhà Hàng</a></li>
+        <li><a href="#">Tiệc Cưới</a></li>
+        <li><a href="#">Hội Nghị</a></li>
+        <li><a href="#">Đưa Đón</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Liên Hệ</h4>
+      <ul>
+        <li><a href="#">📍 123 Đường Luxury, Q.1, TP.HCM</a></li>
+        <li><a href="#">📞 +84 28 1234 5678</a></li>
+        <li><a href="#">✉️ info@avarihotel.vn</a></li>
+        <li><a href="#">🕐 Check-in: 14:00</a></li>
+        <li><a href="#">🕐 Check-out: 12:00</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 Avari Hotel. Bảo lưu mọi quyền.</p>
+    <p>Concept 1: Grand Luxury — Demo</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // Hamburger
+  function toggleNav() {
+    const links = document.querySelector('.nav-links');
+    const toggle = document.getElementById('navToggle');
+    links.classList.toggle('open');
+    toggle.classList.toggle('open');
+  }
+  document.querySelectorAll('.nav-links a').forEach(a => a.addEventListener('click', () => {
+    document.querySelector('.nav-links').classList.remove('open');
+    document.getElementById('navToggle').classList.remove('open');
+  }));
+
+  // Popup
+  window.onload = () => { setTimeout(() => { document.getElementById('popup').style.display='flex'; }, 1500); };
+  function closePopup() { document.getElementById('popup').style.display='none'; }
+  function handlePopupSubmit(e) { e.preventDefault(); closePopup(); showToast('Cảm ơn! Chúng tôi sẽ liên hệ với bạn sớm nhất.'); }
+
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 80);
+  });
+
+  // Set default dates
+  const today = new Date();
+  const tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate()+1);
+  const dayAfter = new Date(today); dayAfter.setDate(dayAfter.getDate()+3);
+  document.getElementById('checkIn').value = tomorrow.toISOString().split('T')[0];
+  document.getElementById('checkOut').value = dayAfter.toISOString().split('T')[0];
+
+  // Modal
+  function openModal(roomName = 'Deluxe Room', price = '2,800,000 VNĐ / đêm') {
+    document.getElementById('modalRoomName').textContent = roomName;
+    document.getElementById('modalRoomPrice').textContent = price;
+    document.getElementById('bookingModal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal() {
+    document.getElementById('bookingModal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+  function selectPayment(el, type) {
+    document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+    el.classList.add('selected');
+  }
+  function handleBooking(e) { e.preventDefault(); closeModal(); showToast('🎉 Đặt phòng thành công! Email xác nhận đã được gửi.'); }
+
+  // Search
+  function searchRooms() { document.getElementById('rooms').scrollIntoView({behavior:'smooth'}); showToast('Đã tìm thấy 3 phòng phù hợp với yêu cầu của bạn!'); }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+</script>
+</body>
+</html>
